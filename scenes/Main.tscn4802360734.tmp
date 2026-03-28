@@ -1,0 +1,140 @@
+[gd_scene load_steps=7 format=3 uid="uid://bjhyoldas6ato"]
+
+[ext_resource type="Script" uid="uid://b4flvmqsxeh7j" path="res://scripts/GameManager.gd" id="1_gm"]
+[ext_resource type="Script" uid="uid://omihi5p3l7qo" path="res://scripts/CameraController.gd" id="2_cam"]
+[ext_resource type="Script" uid="uid://bccttdvudud2p" path="res://scripts/StackManager.gd" id="3_sm"]
+[ext_resource type="Script" uid="uid://5t2m8ibxdvgb" path="res://scripts/ParticleManager.gd" id="4_pm"]
+[ext_resource type="Script" uid="uid://fcn501ecim0x" path="res://scripts/AudioManager.gd" id="5_am"]
+[ext_resource type="Script" uid="uid://beeeq1owlpy7u" path="res://scripts/BackgroundController.gd" id="6_bg"]
+
+[node name="Main" type="Node2D"]
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="BackgroundNode" type="Node2D" parent="BackgroundLayer"]
+script = ExtResource("6_bg")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 400)
+zoom = Vector2(1.4, 1.4)
+position_smoothing_enabled = true
+position_smoothing_speed = 3.0
+script = ExtResource("2_cam")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Deck" type="Node2D" parent="World"]
+
+[node name="StackArea" type="Node2D" parent="World"]
+position = Vector2(640, 500)
+script = ExtResource("3_sm")
+
+[node name="CardContainer" type="Node2D" parent="World/StackArea"]
+
+[node name="EffectLayer" type="Node2D" parent="World"]
+z_index = 10
+script = ExtResource("4_pm")
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="HUD" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeightLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 260.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 30
+text = "ALT  0"
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 58.0
+offset_right = 200.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 22
+text = "×0"
+
+[node name="TargetLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+offset_left = 20.0
+offset_top = 92.0
+offset_right = 260.0
+offset_bottom = 122.0
+theme_override_colors/font_color = Color(0.75, 0.92, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 18
+text = "GOAL  50"
+
+[node name="HintLabel" type="Label" parent="UI/HUD"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -125.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 0.7)
+theme_override_font_sizes/font_size = 14
+text = "Click a card below  ·  click upper area to place  ·  Right-click to cancel"
+horizontal_alignment = 1
+
+[node name="GameOverPanel" type="Panel" parent="UI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -160.0
+offset_right = 240.0
+offset_bottom = 160.0
+
+[node name="WinLabel" type="Label" parent="UI/GameOverPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.65
+theme_override_colors/font_color = Color(1, 0.92, 0.15, 1)
+theme_override_font_sizes/font_size = 42
+text = "S U M M I T !"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RestartButton" type="Button" parent="UI/GameOverPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.15
+anchor_top = 0.7
+anchor_right = 0.85
+anchor_bottom = 0.92
+theme_override_font_sizes/font_size = 22
+text = "PLAY AGAIN"
+
+[node name="Audio" type="Node" parent="."]
+script = ExtResource("5_am")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("1_gm")

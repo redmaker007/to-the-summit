@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3 uid="uid://card_scene_001"]
+
+[ext_resource type="Script" path="res://scripts/Card.gd" id="1_cardscript"]
+
+[node name="Card" type="RigidBody2D"]
+script = ExtResource("1_cardscript")
+gravity_scale = 0.4
+linear_damp = 7.0
+angular_damp = 14.0
+mass = 1.5
+contact_monitor = true
+max_contacts_reported = 4
+input_pickable = true
