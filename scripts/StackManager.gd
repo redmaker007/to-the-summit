@@ -15,6 +15,10 @@ var camera_ctrl: Node
 var particle_mgr: Node
 var audio_mgr: Node
 
+# Ice cracking: track how long the top ice card has been exposed
+var _top_ice_timer:  float = 0.0
+const _ICE_CRACK_DELAY: float = 3.0  ## Seconds before top ice card starts cracking
+
 func _ready() -> void:
 	# Defer lookups so sibling nodes are ready
 	call_deferred("_connect_siblings")
@@ -24,8 +28,40 @@ func _connect_siblings() -> void:
 	particle_mgr = get_node_or_null("/root/Main/World/EffectLayer")
 	audio_mgr    = get_node_or_null("/root/Main/Audio")
 
+func _process(delta: float) -> void:
+	_update_ice_cracking(delta)
+
+func _update_ice_cracking(delta: float) -> void:
+	if cards.is_empty():
+		_top_ice_timer = 0.0
+		return
+	var top := cards[-1]
+	if not is_instance_valid(top):
+		_top_ice_timer = 0.0
+		return
+	# Top card must be ice AND not shielded by any tent in the stack
+	if (top as Node).get("terrain") == "ice" and not _has_tent_in_stack():
+		_top_ice_timer += delta
+		if _top_ice_timer >= _ICE_CRACK_DELAY and not (top as Node).get("is_cracking"):
+			(top as Node).call("start_cracking")
+	else:
+		_top_ice_timer = 0.0
+
+## Returns true if any tent card exists anywhere in the stack (provides shelter).
+func _has_tent_in_stack() -> bool:
+	for c in cards:
+		if is_instance_valid(c) and (c as Node).get("terrain") == "tent":
+			return true
+	return false
+
 func add_card(card: Node) -> void:
 	var container := $CardContainer
+	# Stop ice cracking on the card about to be covered
+	if not cards.is_empty():
+		var prev_top := cards[-1]
+		if is_instance_valid(prev_top) and prev_top.has_method("stop_cracking"):
+			(prev_top as Node).call("stop_cracking")
+	_top_ice_timer = 0.0
 	container.add_child(card)
 
 	# Calculate placement position in world space
@@ -68,6 +104,46 @@ func get_top_position() -> Vector2:
 	if cards.is_empty():
 		return global_position
 	return cards[-1].global_position
+
+func get_cards_data_from_bottom() -> Array:
+	var result: Array = []
+	for card in cards:
+		if is_instance_valid(card):
+			result.append({
+				"terrain":      card.terrain,
+				"height_value": card.height_value,
+				"is_tent":      card.terrain == "tent"
+			})
+	return result
+
+func get_top_terrain() -> String:
+	if cards.is_empty():
+		return ""
+	var top := cards[-1]
+	if not is_instance_valid(top):
+		return ""
+	return (top as Node).get("terrain") as String
+
+func hide_all_cards() -> void:
+	for card in cards:
+		if is_instance_valid(card):
+			card.visible = false
+
+## Lateral wind impulse. Upper cards receive more force to simulate wind loading.
+## Tune: force_range 20–60 gives sway; > 100 risks collapse.
+func apply_wind_gust() -> void:
+	if cards.is_empty():
+		return
+	var dir := 1.0 if randf() > 0.5 else -1.0
+	var n    := cards.size()
+	for i in n:
+		var card := cards[i]
+		if not is_instance_valid(card):
+			continue
+		var height_ratio := float(i) / maxf(float(n - 1), 1.0)
+		var fx := dir * randf_range(22.0, 55.0) * lerpf(0.25, 1.0, height_ratio)
+		var fy := randf_range(-6.0, 6.0)   # tiny vertical turbulence
+		(card as RigidBody2D).apply_central_impulse(Vector2(fx, fy))
 
 func _create_pin_joint(body_a: Node, body_b: Node, pin_pos: Vector2) -> void:
 	var container := $CardContainer

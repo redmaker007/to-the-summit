@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://bjhyoldas6ato"]
+[gd_scene load_steps=8 format=3 uid="uid://bjhyoldas6ato"]
 
 [ext_resource type="Script" uid="uid://b4flvmqsxeh7j" path="res://scripts/GameManager.gd" id="1_gm"]
 [ext_resource type="Script" uid="uid://omihi5p3l7qo" path="res://scripts/CameraController.gd" id="2_cam"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://5t2m8ibxdvgb" path="res://scripts/ParticleManager.gd" id="4_pm"]
 [ext_resource type="Script" uid="uid://fcn501ecim0x" path="res://scripts/AudioManager.gd" id="5_am"]
 [ext_resource type="Script" uid="uid://beeeq1owlpy7u" path="res://scripts/BackgroundController.gd" id="6_bg"]
+[ext_resource type="AudioStream" uid="uid://ungv4eyw08mm" path="res://sounds/LoFi_Hippo__Chill__Mar_28_2026_354_PM.wav" id="6_nxtc6"]
 
 [node name="Main" type="Node2D"]
 
@@ -37,6 +38,10 @@ script = ExtResource("3_sm")
 [node name="EffectLayer" type="Node2D" parent="World"]
 z_index = 10
 script = ExtResource("4_pm")
+smoke_base_radius = 10.0
+smoke_final_radius = 20.0
+smoke_rise_distance = 300.0
+smoke_drift_x = 10.0
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 10
@@ -97,6 +102,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = -125.0
 offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 0.7)
 theme_override_font_sizes/font_size = 14
 text = "Click a card below  ·  click upper area to place  ·  Right-click to cancel"
@@ -137,6 +144,12 @@ text = "PLAY AGAIN"
 
 [node name="Audio" type="Node" parent="."]
 script = ExtResource("5_am")
+bgm_stream = ExtResource("6_nxtc6")
+place_volume_db = -15.0
 
 [node name="GameManager" type="Node" parent="."]
 script = ExtResource("1_gm")
+card_deal_delay = 0.1
+oxygen_decay_per_unit = 0.05
+oxygen_decay_max = 30.0
+oxygen_bar_pos = Vector2(540, 80)

@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Read(//d/Documents/redmaker_vault/**)"
+      "Read(//d/Documents/redmaker_vault/**)",
+      "Bash(grep -n \"AudioManager\\\\|audio_manager\\\\|play_place\\\\|play_win\\\\|duck_bgm\\\\|autoload\\\\|AudioManager\" project.godot scripts/*.gd)"
     ]
   }
 }

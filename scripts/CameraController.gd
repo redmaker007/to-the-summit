@@ -78,6 +78,40 @@ func shake(duration: float, intensity: float) -> void:
 	shake_timer = duration
 	shake_intensity = intensity
 
+## Fly to frame a specific Node2D (e.g. SummitMountainRenderer).
+## The node must expose get_rect() → Rect2 in local space.
+func fly_to_overview_with_target(target_node: Node2D) -> void:
+	is_overview = true
+	if _tween and _tween.is_valid():
+		_tween.kill()
+	if _zoom_tween and _zoom_tween.is_valid():
+		_zoom_tween.kill()
+
+	# Bounding rect in local space (no scale assumed on the renderer)
+	var local_rect: Rect2
+	if target_node.has_method("get_rect"):
+		local_rect = target_node.get_rect()
+	else:
+		local_rect = Rect2(-200.0, -400.0, 400.0, 400.0)
+
+	var world_center: Vector2 = target_node.to_global(local_rect.get_center())
+
+	# Compute zoom so the mountain fills ~80 % of the shorter viewport axis
+	var vp: Vector2 = get_viewport_rect().size
+	const FILL: float = 0.80
+	var fit_zoom: float = minf(
+		vp.x * FILL / local_rect.size.x,
+		vp.y * FILL / local_rect.size.y
+	)
+	fit_zoom = clampf(fit_zoom, 0.15, 3.0)
+
+	_tween = create_tween()
+	_tween.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+	_tween.tween_property(self, "position", world_center, 1.8)
+	_tween.parallel().tween_property(self, "zoom", Vector2(fit_zoom, fit_zoom), 2.0)
+
+	shake(0.8, 15.0)
+
 func fly_to_overview() -> void:
 	is_overview = true
 
